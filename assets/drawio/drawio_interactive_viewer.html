@@ -126,6 +126,15 @@
       min-height: 0;
       position: relative;
       background: #111827;
+      overflow: hidden;
+    }
+    .viewer-container.scroll-mode {
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+    .viewer-container.light-surface {
+      background: #F8FAFC;
     }
     iframe {
       width: 100%;
@@ -133,6 +142,22 @@
       border: none;
       display: block;
       background: #111827;
+    }
+    .viewer-container.light-surface iframe {
+      background: #F8FAFC;
+    }
+    .viewer-container.scroll-mode iframe {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+    .btn-toggle {
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-toggle.active {
+      background: #0F766E;
+      border-color: #14B8A6;
+      color: #FFF;
     }
     .title-text { min-width: 0; overflow: hidden; }
     .top-bar { height: auto; min-height: 60px; flex-wrap: wrap; padding: 8px 16px; gap: 10px; }
@@ -197,23 +222,26 @@
     <!-- 頁籤切換器 -->
     <div class="tab-group">
       <button class="tab-btn active" onclick="switchDiagram(0)">
-        <span>👤</span> 1. 使用者用例架構圖 (Use Case)
+        <span>👤</span> 1. Use Case 用例
       </button>
       <button class="tab-btn" onclick="switchDiagram(1)">
-        <span>⚙️</span> 2. 系統部署架構圖 (Deployment)
+        <span>⚙️</span> 2. Deployment 部署
       </button>
       <button class="tab-btn" onclick="switchDiagram(2)">
-        <span>🌐</span> 3. 端到端全景五層架構 (End-to-End)
+        <span>🌐</span> 3. End-to-End 五層
       </button>
       <button class="tab-btn" onclick="switchDiagram(3)">
-        <span>🏛️</span> 4. Howard AI Architecture Stack (HAAS)
+        <span>🏛️</span> 4. HAAS (+RTK)
       </button>
     </div>
 
     <!-- 外部跳轉與下載 -->
     <div class="action-group">
+      <button id="btn-fit-mode" type="button" class="btn-action btn-toggle" onclick="toggleFitMode()" title="切換適應寬度（高解析捲動）或全圖總覽">
+        <span id="fit-mode-icon">🔍</span> <span id="fit-mode-label">適應寬度</span>
+      </button>
       <a id="btn-open-edit" href="#" target="_blank" class="btn-action btn-primary" title="在 Draw.io 官方編輯器中直接開啟">
-        <span>🚀</span> 在 diagrams.net 編輯
+        <span>🚀</span> diagrams.net 編輯
       </a>
       <a id="btn-download" href="#" class="btn-action" download title="下載原始 .drawio 檔案">
         <span>📥</span> 下載 .drawio
@@ -222,7 +250,7 @@
   </div>
 
   <!-- 燈箱展示容器 -->
-  <div class="viewer-container">
+  <div id="viewer-container" class="viewer-container">
     <div id="loader" class="loading-overlay">
       <div class="spinner"></div>
       <div style="font-size:13px; color:var(--text-muted);">正在載入 Draw.io 官方向量渲染引擎...</div>
@@ -231,37 +259,82 @@
   </div>
 
   <script>
-    // 預載的三大架構圖資訊
+    // 預載的四大架構圖資訊
     const DIAGRAMS = [
       {
         id: "use_case",
         title: "使用者情境與調用架構 (Use Case Diagram)",
         file: "model_route_use_case.drawio",
-        rawUrl: "https://raw.githubusercontent.com/HowardLiao/2301/main/assets/drawio/model_route_use_case.drawio"
+        rawUrl: "https://raw.githubusercontent.com/HowardLiao/2301/main/assets/drawio/model_route_use_case.drawio",
+        aspect: 950 / 1400,
+        defaultWidthFit: false
       },
       {
         id: "deployment",
         title: "雲地混合部署拓撲架構 (Deployment Diagram)",
         file: "model_route_deployment.drawio",
-        rawUrl: "https://raw.githubusercontent.com/HowardLiao/2301/main/assets/drawio/model_route_deployment.drawio"
+        rawUrl: "https://raw.githubusercontent.com/HowardLiao/2301/main/assets/drawio/model_route_deployment.drawio",
+        aspect: 1050 / 1500,
+        defaultWidthFit: false
       },
       {
         id: "e2e",
         title: "端到端生命週期與五層架構全景拓撲 (End-to-End Architecture)",
         file: "enterprise_ai_end_to_end_architecture.drawio",
-        rawUrl: "https://raw.githubusercontent.com/HowardLiao/2301/main/assets/drawio/enterprise_ai_end_to_end_architecture.drawio"
+        rawUrl: "https://raw.githubusercontent.com/HowardLiao/2301/main/assets/drawio/enterprise_ai_end_to_end_architecture.drawio",
+        aspect: 1050 / 1500,
+        defaultWidthFit: false
       },
       {
         id: "haas",
-        title: "Howard AI Architecture Stack — Zero-Trust Enterprise Browser & MCP Stack (HAAS)",
+        title: "Howard AI Architecture Stack — Zero-Trust Enterprise Browser, MCP & RTK Proxy (HAAS)",
         file: "Howard_AI_Architecture_Stack.drawio",
         rawUrl: "https://raw.githubusercontent.com/HowardLiao/2301/main/assets/drawio/Howard_AI_Architecture_Stack.drawio",
-        darkMode: "0"
+        darkMode: "0",
+        aspect: 1710 / 1220,
+        defaultWidthFit: true
       }
     ];
 
     let currentIndex = 0;
+    let widthFitMode = false;
     const diagramCache = {};
+
+    function applyViewportLayout() {
+      const container = document.getElementById("viewer-container");
+      const frame = document.getElementById("diagram-frame");
+      const btnFit = document.getElementById("btn-fit-mode");
+      const iconFit = document.getElementById("fit-mode-icon");
+      const lblFit = document.getElementById("fit-mode-label");
+      const diag = DIAGRAMS[currentIndex];
+
+      container.classList.toggle("light-surface", diag.darkMode === "0");
+      container.classList.toggle("scroll-mode", widthFitMode);
+      btnFit.classList.toggle("active", widthFitMode);
+
+      if (widthFitMode) {
+        iconFit.textContent = "⛶";
+        lblFit.textContent = "全圖總覽";
+        const targetW = Math.min(container.clientWidth || window.innerWidth, 1320);
+        const aspect = diag.aspect || 1.4;
+        const targetH = Math.max(container.clientHeight || 640, Math.round(targetW * aspect) + 48);
+        frame.style.height = targetH + "px";
+        container.scrollTop = 0;
+      } else {
+        iconFit.textContent = "🔍";
+        lblFit.textContent = "適應寬度";
+        frame.style.height = "100%";
+      }
+    }
+
+    function toggleFitMode() {
+      widthFitMode = !widthFitMode;
+      applyViewportLayout();
+    }
+
+    window.addEventListener("resize", () => {
+      if (widthFitMode) applyViewportLayout();
+    });
 
     async function loadDiagramData(index) {
       const diag = DIAGRAMS[index];
@@ -298,9 +371,11 @@
         }
       });
 
+      const diag = DIAGRAMS[index];
+      widthFitMode = Boolean(diag.defaultWidthFit);
+      applyViewportLayout();
       loader.classList.remove("hidden");
 
-      const diag = DIAGRAMS[index];
       btnDownload.href = diag.file;
       btnDownload.setAttribute("download", diag.file);
 
@@ -313,7 +388,7 @@
       let viewerUrl = "";
       if (xml) {
         const encodedXml = encodeURIComponent(xml);
-        // 使用 viewer.diagrams.net Lightbox 參數：自動深色模式、可放大縮小、支援多圖層導航
+        // 使用 viewer.diagrams.net Lightbox 參數：可放大縮小、支援多圖層導航
         viewerUrl = `https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&highlight=0000ff&edit=_blank&layers=1&nav=1&dark=${darkParam}#R${encodedXml}`;
       } else {
         // Fallback 直連 GitHub raw 檔
