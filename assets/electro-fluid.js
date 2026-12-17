@@ -40,7 +40,7 @@
         '【價值鏈】從研發 NPI、採購、SMT 生產到品質出貨，AI Agent 串聯斷點並消除跨部門資訊落差。',
         '【應用系統】堅守 SAP S/4HANA Clean Core（2027.01.04 上線），AI 僅透過 API／CDC 讀取並以人員核可回寫。',
         '【AI 平台 L2–L5】HowardAIDC 地端推論結合 HowardRoute 智慧分流（省 30%+ Token）與 HowardPro 預測核心。',
-        '【資料底座 L0–L1】蜂巢計畫雙環匯流排（IT Kafka CDC ＋ OT MQTT），湖倉 Bronze/Silver/Gold 統一全球 112 廠口徑。',
+        '【資料底座 L0–L1】企業數位平台雙環匯流排（IT Kafka CDC ＋ OT MQTT），湖倉 Bronze/Silver/Gold 統一全球 112 廠口徑。',
         '【基礎架構】內湖總部與光寶 800V DC 液冷 AIDC 機櫃深度耦合，112 座工廠依 IEC 62443 維持離線自治。'
       ]
     },
@@ -75,7 +75,7 @@
         '[Value Chain] End-to-end Agent orchestration across R&D/NPI, Procurement, SMT Production, Quality, and Service.',
         '[Core Apps] Strict SAP S/4HANA Clean Core (2027.01.04); AI reads via API/CDC and writes back with Human-in-the-Loop.',
         '[AI Platform L2–L5] HowardAIDC on-prem vLLM + HowardRoute smart routing (-30%+ token cost) + HowardPro predictive core.',
-        '[Data Foundation L0–L1] Beehive dual-ring bus (IT Kafka CDC + OT MQTT) & Medallion Lakehouse across 112 factories.',
+        '[Data Foundation L0–L1] Enterprise Digital Platform dual-ring bus (IT Kafka CDC + OT MQTT) & Medallion Lakehouse across 112 factories.',
         '[Infrastructure] Neihu HQ & LITEON 800V DC liquid-cooled AIDC racks; 112 plants retain IEC 62443 offline autonomy.'
       ]
     },
@@ -110,7 +110,7 @@
         '【バリューチェーン】設計NPI・調達・SMT製造・品質保証を横断し、部門間の分断を解消。',
         '【基幹システム】SAP S/4HANA Clean Core（2027.01.04）を厳守し、API/CDC読取＋人手承認書戻し。',
         '【AI基盤 L2–L5】HowardAIDC推論＋HowardRoute最適ルーティング（トークン-30%）＋HowardPro予測中核。',
-        '【データ基盤 L0–L1】ビーハイブ計画の二重バス（IT Kafka＋OT MQTT）で世界112工場の指標を統一。',
+        '【データ基盤 L0–L1】企業デジタルプラットフォームの二重バス（IT Kafka＋OT MQTT）で世界112工場の指標を統一。',
         '【インフラ】内湖本社とLITEON 800V DC液冷AIDCを統合し、112工場はIEC 62443で自律稼働。'
       ]
     }
